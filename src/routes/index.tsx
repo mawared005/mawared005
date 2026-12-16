@@ -48,6 +48,7 @@ import logo from "@/assets/radc-logo.png.asset.json";
 import heroFields from "@/assets/hero-fields.jpg";
 import greenhouse from "@/assets/greenhouse.jpg";
 import aboutField from "@/assets/about-field.jpg";
+import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 
 const logoUrl = new URL(logo.url, "https://mawared005.lovable.app").href;
@@ -83,6 +84,7 @@ const STEP_ICONS = [FileSearch, ClipboardList, Compass, Wrench, LineChart];
 
 function Home() {
   const [lang, setLang] = useState<Lang>("ar");
+  const [languageLoaded, setLanguageLoaded] = useState(false);
   const [sent, setSent] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const t = CONTENT[lang];
@@ -90,16 +92,21 @@ function Home() {
   const Arrow = isAr ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
-    const saved = localStorage.getItem("lang");
-    if (saved === "en" || saved === "ar") setLang(saved);
+    try {
+      const saved = localStorage.getItem("lang");
+      if (saved === "en" || saved === "ar") setLang(saved);
+    } catch {}
+    setLanguageLoaded(true);
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = t.dir;
-    localStorage.setItem("lang", lang);
-  }, [lang, t.dir]);
+    if (languageLoaded) {
+      try { localStorage.setItem("lang", lang); } catch {}
+    }
+  }, [lang, t.dir, languageLoaded]);
 
-  const socials = t.socials.map((s, i) => ({ ...s, icon: SOCIAL_ICONS[i] }));
+  const socials = t.socials.map((s, i) => ({ ...s, icon: SOCIAL_ICONS[i] ?? MessageCircle }));
   const sideBorder = isAr ? "border-r-2" : "border-l-2";
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -110,15 +117,16 @@ function Home() {
   }
 
   const LangSwitch = ({ className = "" }: { className?: string }) => (
-    <button
+    <Button
       type="button"
       onClick={() => setLang(isAr ? "en" : "ar")}
       className={`inline-flex items-center gap-2 border border-border px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface ${className}`}
-      aria-label="Switch language"
+      variant="outline"
+      aria-label={isAr ? "التبديل إلى الإنجليزية" : "Switch to Arabic"}
     >
       <Globe className="size-4" />
       {t.switchLabel}
-    </button>
+    </Button>
   );
 
   return (
@@ -149,7 +157,7 @@ function Home() {
           <a href="#home" className="flex items-center gap-3">
             <img src={logoUrl} alt={t.logoAlt} width={52} height={74} className="h-14 w-auto" />
             <span className="hidden leading-tight sm:block">
-              <span className="block font-display text-base font-bold text-primary">{t.brand.name}</span>
+              <span className="block max-w-48 whitespace-normal font-display text-sm font-bold text-primary">{t.brand.name}</span>
               <span className="block text-[11px] tracking-[0.25em] text-muted-foreground">{t.brand.short}</span>
             </span>
           </a>
@@ -234,7 +242,7 @@ function Home() {
           </div>
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {t.why.values.map((v, i) => {
-              const Icon = VALUE_ICONS[i];
+              const Icon = VALUE_ICONS[i] ?? Leaf;
               return (
                 <div key={v.title} className="border border-border bg-background p-8 transition-shadow hover:shadow-panel">
                   <span className="flex size-12 items-center justify-center bg-primary/5"><Icon className="size-6 text-steel" /></span>
@@ -253,7 +261,7 @@ function Home() {
           <p className="mt-6 max-w-2xl leading-relaxed text-muted-foreground">{t.services.desc}</p>
           <div className="mt-14 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
             {t.services.items.map((s, i) => {
-              const Icon = SERVICE_ICONS[i];
+              const Icon = SERVICE_ICONS[i] ?? Leaf;
               return (
                 <article key={s.title} className="group bg-card p-8 transition-colors hover:bg-primary">
                   <Icon className="size-7 text-steel transition-colors group-hover:text-accent" />
@@ -273,7 +281,7 @@ function Home() {
         </div>
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {t.sectors.items.map((s, i) => {
-            const Icon = SECTOR_ICONS[i];
+            const Icon = SECTOR_ICONS[i] ?? Leaf;
             return (
               <article key={s.title} className={`${sideBorder} border-accent bg-card p-8 shadow-card`}>
                 <Icon className="size-7 text-steel" />
@@ -292,7 +300,7 @@ function Home() {
             <p className="mt-6 leading-relaxed text-muted-foreground">{t.capabilities.desc}</p>
             <div className="mt-10 grid gap-6 sm:grid-cols-3">
               {t.capabilities.pillars.map((p, i) => {
-                const Icon = PILLAR_ICONS[i];
+                const Icon = PILLAR_ICONS[i] ?? Leaf;
                 return (
                   <div key={p.title} className="border-t-2 border-accent pt-5">
                     <Icon className="size-6 text-steel" />
@@ -342,7 +350,7 @@ function Home() {
         </div>
         <ol className="mt-14 grid gap-6 md:grid-cols-3 lg:grid-cols-5">
           {t.process.steps.map((p, i) => {
-            const Icon = STEP_ICONS[i];
+            const Icon = STEP_ICONS[i] ?? Leaf;
             return (
               <li key={p.title} className="relative border border-border bg-card p-7">
                 <div className="flex items-center justify-between">
@@ -411,10 +419,10 @@ function Home() {
         <div className="mt-12 divide-y divide-border border border-border bg-card">
           {t.faq.items.map((f, i) => (
             <div key={f.q}>
-              <button type="button" onClick={() => setOpenFaq(openFaq === i ? null : i)} className="flex w-full items-center justify-between gap-6 px-6 py-5 text-start transition-colors hover:bg-surface" aria-expanded={openFaq === i}>
+              <Button type="button" onClick={() => setOpenFaq(openFaq === i ? null : i)} variant="ghost" className="flex h-auto w-full items-center justify-between gap-6 whitespace-normal px-6 py-5 text-start transition-colors hover:bg-surface" aria-expanded={openFaq === i}>
                 <span className="font-display font-bold text-primary">{f.q}</span>
                 <ChevronDown className={`size-5 shrink-0 text-steel transition-transform ${openFaq === i ? "rotate-180" : ""}`} />
-              </button>
+              </Button>
               {openFaq === i && <p className="px-6 pb-6 text-sm leading-relaxed text-muted-foreground">{f.a}</p>}
             </div>
           ))}
@@ -489,7 +497,7 @@ function Home() {
                 <textarea required name="message" rows={5} className="w-full border border-border bg-card px-4 py-3 text-sm outline-none transition-colors focus:border-steel" placeholder={t.contact.form.messagePh} />
               </label>
             </div>
-            <button type="submit" className="mt-6 w-full bg-primary py-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-steel">{t.contact.form.submit}</button>
+            <Button type="submit" className="mt-6 h-auto w-full bg-primary py-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-steel">{t.contact.form.submit}</Button>
             {sent && <p className="mt-4 text-center text-sm text-leaf">{t.contact.form.success}</p>}
           </form>
         </div>
@@ -531,7 +539,7 @@ function Home() {
                 <li key={s.href}><a href={s.href} target="_blank" rel="noreferrer" className="transition-colors hover:text-accent">{s.label}</a></li>
               ))}
             </ul>
-            <LangSwitch className="mt-6 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10" />
+            <LangSwitch className="mt-6 border-primary-foreground/20 bg-primary text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" />
           </div>
         </div>
         <div className="mx-auto mt-12 max-w-7xl border-t border-primary-foreground/10 px-6 pt-6 text-center text-xs">
